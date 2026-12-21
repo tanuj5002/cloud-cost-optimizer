@@ -1,5 +1,5 @@
 # Project runtime & output directories
-# output/
+output/
 exports/
 logs/
 
