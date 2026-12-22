@@ -3,8 +3,8 @@ from pydantic import BaseModel
 from pathlib import Path
 from dotenv import load_dotenv
 import os
+from src.errors import ConfigError
 
-@dataclass(forzen=True)
 class Settings(BaseModel):
     llm_provider: str = "huggingface"        # huggingface | openai_compatible
     hf_api_token: str | None = None
@@ -28,8 +28,17 @@ def load_settings(env_file : str | None = None) -> Settings:
         load_dotenv(env_file)
     else:
         load_dotenv()
-    hf_api_token = os.dotenv("HF_API_TOKEN")
-    openai_api_key = os.dotenv("OPENAI_API_KEY")
+
+    try:
+        hf_api_token = os.getenv("HF_API_TOKEN")
+    except:
+        raise ConfigError(message="Missing HF token")
+    if not hf_api_token:
+        raise ConfigError(message="Missing HF token")
+    try:
+        openai_api_key = os.getenv("OPENAI_API_KEY")
+    except:
+        raise ConfigError(message="Missing openai api key")
     random_seed = 42
     settings = Settings(hf_api_token = hf_api_token, openai_api_key = openai_api_key, random_seed=random_seed)
     return settings
