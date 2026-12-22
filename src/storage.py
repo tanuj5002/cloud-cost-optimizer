@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 import os
 from src.errors import ArtifactError
-def write_json(path: Path, data):
+def write_json(path, data):
     """Gets the data as input writes to json file, ensures atomic write"""
     path = Path(path)
     try:
@@ -18,4 +18,17 @@ def _write_atomic(path: Path, text: str):
         f.write(text)
         f.close()
     os.replace(temp, path)
+
+def read_json(path):
+    """Read json file"""
+    path = Path(path)
+    try:
+        with path.open(mode="r", encoding="utf-8"):
+            return json.load()
+    except FileNotFoundError as e:
+        raise ArtifactError("File not found", path=path, operation="read") from e
+    except json.JSONDecodeError as e:
+        raise ArtifactError("File corrupted", path=path, operation="read") from e
+    except OSError as e:
+        raise ArtifactError("Error in opening file", path=path, operation="read") from e
     
